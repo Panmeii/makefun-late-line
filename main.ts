@@ -46,6 +46,28 @@ function verify(text: string): void {
   if (roundTripped !== text) {
     fail("text is not valid UTF-8");
   }
+  // 6. Content checks: the line must read as a late-to-work excuse with a
+  //    fresh twist, not a stock excuse retold.
+  // 6a. A concrete workplace/lateness anchor: a word tying the line to the
+  //     workday (being late, oversleeping, the office, the boss, a shift...).
+  if (!/\b(overslept|late|work|office|boss|shift|meeting|commute)\b/i.test(text)) {
+    fail("line has no concrete workplace/lateness anchor");
+  }
+  // 6b. A surprise element: a verb or object that makes the reason for
+  //     being late unusual (an alarm that organises, a walkout, a haunting...).
+  const surprise =
+    /\b(unionis\w*|strike|solidarity|mutin\w*|revolt|organis\w*|kidnapped|abducted|haunted|possessed|negotiat\w*|walked out)\b/i;
+  if (!surprise.test(text)) {
+    fail("line has no surprise element: the late reason reads as ordinary");
+  }
+  // 6c. No stock cliche standing alone: a bare "traffic / alarm didn't go
+  //     off / ketiduran" excuse is rejected unless a surprise element
+  //     (checked above) turns it into something fresh.
+  const stock =
+    /\btraffic\b|macet|alarm (didn'?t|did not|failed to) go off|alarm mati|ketiduran|\bcar broke down\b/i;
+  if (stock.test(text) && !surprise.test(text)) {
+    fail("line is only a stock excuse with no fresh twist");
+  }
 }
 
 function main(): void {
